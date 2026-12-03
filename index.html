@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kỹ thuật vật tư — ICD Phúc Long — MOOC HF15</title>
+<title>Kỹ thuật vật tư — ICD Phúc Long — SANY ELECTRIC HF16</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -418,6 +418,8 @@ body.dash header .hd-inner{max-width:760px}
 .dash-live-alert .meta{font-size:11px;color:var(--muted);margin-top:3px}
 
 
+/* HF16 long model / serial info */
+.xe-hero{flex-wrap:wrap}.xe-hero .loai{min-width:0;overflow-wrap:anywhere}.hist-row .top span{min-width:0;overflow-wrap:anywhere}.gio-table td{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -523,6 +525,7 @@ const LOGIN_STABILITY_HOTFIX = "2026.08.13-LOGIN-STABILITY-HF8";
 const PHUOC_THUAN_HOTFIX = "2026.08.27-PHUOC-THUAN-PT-HF9";
 const PHUOC_THUAN_LIEBHEER_HOTFIX = "2026.08.28-PHUOC-THUAN-LIEBHEER-HF10"; // +4 cẩu LB-PT1..4
 const PT_NEW_TRACTORS_HF14 = "2026.10.16-PT03-PT04-NB11-MAINTENANCE-HF14";
+const ELECTRIC_HF16 = "2026.12.03-SANY-ELECTRIC-HF16";
 const MOOC_CHECKLIST_HF15 = "2026.10.26-TRACTOR-MOOC-CHECKLIST-HF15";
 const STOCK_CORRECTION_HOTFIX = "2026.08.28-STOCK-CORRECTION-HF11";
 const NEW_MATERIAL_PROPOSAL_HOTFIX = "2026.09.09-NEW-MATERIAL-PROPOSAL-HF12";
@@ -1139,6 +1142,7 @@ async function loadData(attempt){
     document.documentElement.dataset.phuocThuanHotfix = PHUOC_THUAN_HOTFIX;
     document.documentElement.dataset.phuocThuanLiebheerHotfix = PHUOC_THUAN_LIEBHEER_HOTFIX;
     document.documentElement.dataset.ptNewTractorsHotfix = PT_NEW_TRACTORS_HF14;
+    document.documentElement.dataset.electricHotfix = String(j.electricHotfix||"");
     document.documentElement.dataset.moocChecklistHotfix = String(j.moocChecklistHotfix||"");
     document.documentElement.dataset.stockCorrectionHotfix = STOCK_CORRECTION_HOTFIX;
     document.documentElement.dataset.newMaterialProposalHotfix = NEW_MATERIAL_PROPOSAL_HOTFIX;
@@ -1336,7 +1340,8 @@ function isPhuocThuanMobileVehicle(x){
   const ma=String((x&&x.ma)||"").toUpperCase();
   return ["ĐK-PT1","ĐK-PT2","ĐK-PT03","ĐK-PT04","R-PT1","R-PT2"].includes(ma);
 }
-function isPhuocThuanVehicle(x){ return isPhuocThuanMobileVehicle(x)||isPhuocThuanLiebheerVehicle(x); }
+function isElectricVehicleHF16(x){return ["R21","R-PT03"].includes(String(x&&x.ma||"").trim().toUpperCase());}
+function isPhuocThuanVehicle(x){ return String(x&&x.ma||"").trim().toUpperCase()==="R-PT03"||isPhuocThuanMobileVehicle(x)||isPhuocThuanLiebheerVehicle(x); }
 function vehicleDashboardGroupPT_(x){
   return isPhuocThuanVehicle(x)?"CẢNG PHƯỚC THUẬN":String((x&&x.loai)||"");
 }
@@ -1354,12 +1359,14 @@ function moocHistoryTextHF15_(r){
 }
 function checklistGroupForVehicle(x){
   if(!x)return "";
+  if(isElectricVehicleHF16(x))return "ELECTRIC";
   if(isPhuocThuanLiebheerVehicle(x))return "LIEBHEER";
   if(isPhuocThuanMobileVehicle(x))return "MOBILE";
   if(["CK01","CK02"].includes(String(x.ma||"").toUpperCase()))return "GANTRY";
   const n=stripAccent(x.loai||"");return (n.includes("xe nang hang")||n.includes("xe nang rong")||n.includes("dau keo")||n.includes("cau sumitomo"))?"MOBILE":"";
 }
 function tirePatchApplicable(x){
+  if(isElectricVehicleHF16(x))return true;
   if(isPhuocThuanMobileVehicle(x))return true;
   if(isPhuocThuanLiebheerVehicle(x))return false;
   const n=stripAccent((x&&x.loai)||"");return n.includes("xe nang hang")||n.includes("xe nang rong")||n.includes("dau keo");
@@ -1520,7 +1527,7 @@ function renderHoSo(){
 
 
   const clHist=(d.history.CHECKLIST||[]).filter(r=>r.maXe===XE).slice(0,6);
-  if(clHist.length){html+='<div class="sec-t">CHECKLIST ĐẦU CA GẦN NHẤT</div>'+clHist.map(r=>'<div class="hist-row'+(r.result==="KHONG_DAT"?' neg':'')+'"><div class="top"><span><span class="hist-tag '+(r.result==="KHONG_DAT"?'bh':'sc')+'">'+(r.result==="KHONG_DAT"?'KHÔNG ĐẠT':'ĐẠT')+'</span>'+esc(shiftLabel(r.shift))+'</span><b>'+esc(r.ngay)+'</b></div><div class="sub">'+esc(r.nguoi)+(r.failedLabels&&r.failedLabels.length?' · '+esc(r.failedLabels.join(', ')):'')+(r.note?' · '+esc(r.note):'')+(r.moocStatus?' · '+esc(moocHistoryTextHF15_(r)):'')+'</div></div>').join('');}
+  if(clHist.length){html+='<div class="sec-t">CHECKLIST ĐẦU CA GẦN NHẤT</div>'+clHist.map(r=>'<div class="hist-row'+(r.result==="KHONG_DAT"?' neg':'')+'"><div class="top"><span><span class="hist-tag '+(r.result==="KHONG_DAT"?'bh':'sc')+'">'+(r.result==="KHONG_DAT"?'KHÔNG ĐẠT':'ĐẠT')+'</span>'+esc(shiftLabel(r.shift))+'</span><b>'+esc(r.ngay)+'</b></div><div class="sub">'+esc(r.nguoi)+(r.failedLabels&&r.failedLabels.length?' · '+esc(r.failedLabels.join(', ')):'')+(r.note?' · '+esc(r.note):'')+(r.moocStatus?' · '+esc(moocHistoryTextHF15_(r)):'')+(r.electricChecklist?' · '+esc(electricHistoryTextHF16_(r)):'')+'</div></div>').join('');}
   const vvHist=(d.history.VA_VO||[]).filter(r=>r.maXe===XE).slice(0,6);
   if(vvHist.length){html+='<div class="sec-t">LỊCH SỬ VÁ VỎ GẦN NHẤT</div>'+vvHist.map(r=>'<div class="hist-row"><div class="top"><span><span class="hist-tag d">VÁ VỎ</span>'+esc(r.noiDung)+'</span><b>'+esc(r.ngay)+'</b></div><div class="sub">Tài xế '+esc(r.taiXe)+(r.ghiChu?' · '+esc(r.ghiChu):'')+' · '+esc(r.txnId||'')+'</div></div>').join('');}
 
@@ -1529,7 +1536,9 @@ function renderHoSo(){
   if(!hm.length) html += '<div class="empty-note">Chưa khai báo hạng mục bảo dưỡng cho phương tiện này.</div>';
   hm.forEach(h=>{
     let due, over = false;
-    if(h.noBase){
+    if(h.calendarMonths){
+      due=dualDueHTMLHF16_(h);over=h.overdue;
+    }else if(h.noBase){
       due = '<span class="tag nobase">CHƯA CÓ MỐC GỐC</span>';
     }else if(h.loai === "GIO"){
       due = 'Gần nhất <b>' + h.lastGio + 'h</b>' + (h.lastNgay ? ' (' + esc(h.lastNgay) + ')' : '')
@@ -1540,7 +1549,7 @@ function renderHoSo(){
           + (over ? '<span class="tag over">⚠ QUÁ HẠN ' + Math.abs(h.daysLeft) + ' NGÀY</span>' : '(còn ' + h.daysLeft + ' ngày)');
     }
     html += '<div class="bd-card' + (over?' over':'') + '"><div class="nm">' + esc(h.hangMuc) + '</div>'
-          + '<div class="cyc">Chu kỳ: ' + h.chuKy + ' ' + (h.loai==="GIO"?"giờ":(h.loai==="TUAN"?"tuần":"tháng")) + '</div>'
+          + '<div class="cyc">Chu kỳ: ' + esc(maintenanceCycleHF16_(h)) + '</div>'
           + '<div class="due">' + due + '</div></div>';
   });
 
@@ -1970,9 +1979,18 @@ function renderQC(){
 
 
 /* ==================== CHECKLIST ĐẦU CA ==================== */
+// Exact SANY HF16 schedule reference from the supplied translated workbook (95 rows).
+const ELECTRIC_TASKS_HF16 = {"SANY — Bảo dưỡng cấp 100h":[{"id":"BD-100-01","item":"Bu lông cố định pin, mô tơ và hộp cao áp","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-14, tr. 5-21","note":""},{"id":"BD-100-02","item":"Bình tích áp phanh","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-14, tr. 5-21","note":""},{"id":"BD-100-03","item":"Bình tích áp pilot (áp điều khiển)","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-14, tr. 5-21","note":""},{"id":"BD-100-04","item":"Bu lông cố định xi lanh nâng","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-14, tr. 5-22","note":""},{"id":"BD-100-05","item":"Bu lông cố định xi lanh xoay (nghiêng)","action":"Kiểm tra, Bôi trơn, Điều chỉnh / siết chặt","source":"Bảng 5-14, tr. 5-22","note":""},{"id":"BD-100-06","item":"Con trượt cột nâng","action":"Kiểm tra, Làm sạch, Bôi trơn","source":"Bảng 5-14, tr. 5-22","note":""},{"id":"BD-100-07","item":"Cảm biến chiều dài và góc","action":"Kiểm tra, Làm sạch, Điều chỉnh / siết chặt","source":"Bảng 5-14, tr. 5-22","note":"Sách có dấu * nhưng chú thích không nằm trong các trang đã gửi"},{"id":"BD-100-08","item":"Chốt hãm","action":"Kiểm tra, Bôi trơn","source":"Bảng 5-14, tr. 5-22","note":""},{"id":"BD-100-09","item":"Đai ốc mối nối xích","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-14, tr. 5-22","note":""},{"id":"BD-100-10","item":"Áp suất lốp","action":"Kiểm tra, Làm sạch, Điều chỉnh / siết chặt","source":"Bảng 5-14, tr. 5-22","note":""},{"id":"BD-100-11","item":"Đai ốc bắt lốp, đai ốc bánh xe","action":"Kiểm tra, Làm sạch, Điều chỉnh / siết chặt","source":"Bảng 5-14, tr. 5-22","note":""},{"id":"BD-100-12","item":"Hệ thống bôi trơn tập trung","action":"Kiểm tra, Làm sạch, Điều chỉnh / siết chặt","source":"Bảng 5-14, tr. 5-22","note":""}],"SANY — Bảo dưỡng cấp 250h":[{"id":"BD-250-01","item":"Mức nước làm mát trong bình","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-22","note":""},{"id":"BD-250-02","item":"Các mối nối đường ống hệ thống làm mát","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-22","note":""},{"id":"BD-250-03","item":"Bó dây và giắc cắm cao áp","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-22","note":""},{"id":"BD-250-04","item":"Kiểm tra cách điện","action":"Kiểm tra","source":"Bảng 5-15, tr. 5-22","note":""},{"id":"BD-250-05","item":"Bu lông nối cầu chủ động với trục truyền động","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-22","note":""},{"id":"BD-250-06","item":"Bu lông nối cầu chủ động với khung xe","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-22","note":""},{"id":"BD-250-07","item":"Đai ốc moay-ơ","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-22","note":""},{"id":"BD-250-08","item":"Phanh đỗ","action":"Kiểm tra, Làm sạch, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-22","note":""},{"id":"BD-250-09","item":"Lỗ thông hơi cầu trước","action":"Kiểm tra, Làm sạch","source":"Bảng 5-15, tr. 5-22","note":""},{"id":"BD-250-10","item":"Mức dầu cầu chủ động","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-22","note":""},{"id":"BD-250-11","item":"Phớt (vòng làm kín) cầu chủ động","action":"Kiểm tra","source":"Bảng 5-15, tr. 5-22","note":""},{"id":"BD-250-12","item":"Khóa vi sai cầu chủ động","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-22","note":""},{"id":"BD-250-13","item":"Kiểm tra trục truyền động và bơm mỡ vào khớp các-đăng","action":"Kiểm tra, Làm sạch, Bôi trơn","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-14","item":"Bu lông nối trục truyền động với mô tơ di chuyển","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-15","item":"Trục lái","action":"Bôi trơn","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-16","item":"Chốt quay lái (knuckle pin)","action":"Kiểm tra, Làm sạch, Bôi trơn","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-17","item":"Khớp lái (steering knuckle)","action":"Bôi trơn","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-18","item":"Xi lanh lái","action":"Kiểm tra, Làm sạch, Bôi trơn","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-19","item":"Khóa xoay (twistlock)","action":"Kiểm tra, Bôi trơn","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-20","item":"Cảm biến và đèn báo khóa xoay (twistlock)","action":"Kiểm tra","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-21","item":"Tín hiệu và khe hở công tắc tiệm cận","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-22","item":"Con trượt (slider)","action":"Kiểm tra, Bôi trơn","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-23","item":"Đầu cốt/cực nối dây","action":"Kiểm tra, Làm sạch, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-24","item":"Cảm biến trên xi lanh, hệ thống thủy lực và hệ thống điện cao áp","action":"Kiểm tra, Làm sạch, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-25","item":"Quạt giàn nóng (condenser blower)","action":"Kiểm tra, Làm sạch","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-26","item":"Lõi giàn nóng (condenser core)","action":"Làm sạch","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-27","item":"Cửa gió vào","action":"Kiểm tra, Làm sạch","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-28","item":"Cửa gió ra","action":"Kiểm tra, Làm sạch","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-29","item":"Đường ống","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-30","item":"Linh kiện điện và bó dây","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-31","item":"Môi chất lạnh của hệ thống","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-32","item":"Bình giãn nở","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-33","item":"Kiểm tra xả cạn","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-23","note":"Nghĩa gốc chưa rõ (xả nước/khí?), cần đối chiếu sách"},{"id":"BD-250-34","item":"Dung dịch làm mát","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-35","item":"Máy nén","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-36","item":"Bơm nước","action":"Kiểm tra","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-37","item":"Bộ sưởi PTC","action":"Kiểm tra","source":"Bảng 5-15, tr. 5-23","note":""},{"id":"BD-250-38","item":"Phụ kiện kết nối","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-24","note":"Cột phân loại để trống trong sách (tiếp theo nhóm ở trang trước); đang xếp vào nhóm làm mát, cần đối chiếu bản gốc"},{"id":"BD-250-39","item":"Giao diện/đầu nối kết nối","action":"Kiểm tra, Làm sạch, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-24","note":"Cột phân loại để trống trong sách (tiếp theo nhóm ở trang trước); đang xếp vào nhóm làm mát, cần đối chiếu bản gốc"},{"id":"BD-250-40","item":"Thiết bị bảo vệ","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-15, tr. 5-24","note":"Cột phân loại để trống trong sách (tiếp theo nhóm ở trang trước); đang xếp vào nhóm làm mát, cần đối chiếu bản gốc"}],"SANY — Bảo dưỡng cấp 500h":[{"id":"BD-500-01","item":"Khóa xoay khung nâng (twistlock)","action":"Kiểm tra, Bôi trơn","source":"Bảng 5-16, tr. 5-24","note":""},{"id":"BD-500-02","item":"Con trượt (slider)","action":"Kiểm tra, Bôi trơn, Điều chỉnh / siết chặt","source":"Bảng 5-16, tr. 5-24","note":""},{"id":"BD-500-03","item":"Ổ đỡ xi lanh dịch ngang","action":"Kiểm tra, Bôi trơn","source":"Bảng 5-16, tr. 5-24","note":""},{"id":"BD-500-04","item":"Tấm/gioăng chống mòn dịch ngang","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-16, tr. 5-24","note":""},{"id":"BD-500-05","item":"Hệ thống thủy lực của khung nâng","action":"Kiểm tra","source":"Bảng 5-16, tr. 5-24","note":""},{"id":"BD-500-06","item":"Đối trọng","action":"Kiểm tra, Làm sạch, Điều chỉnh / siết chặt","source":"Bảng 5-16, tr. 5-24","note":""},{"id":"BD-500-07","item":"Siết chặt vít/bu lông đối trọng","action":"Kiểm tra, Làm sạch, Điều chỉnh / siết chặt","source":"Bảng 5-16, tr. 5-24","note":""},{"id":"BD-500-08","item":"Ổ bi cầu sau và ổ bi khớp các-đăng cầu lái trong moay-ơ","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-16, tr. 5-24","note":""},{"id":"BD-500-09","item":"Gioăng/nắp chắn ổ bi của cầu sau và cầu lái trong moay-ơ","action":"Kiểm tra","source":"Bảng 5-16, tr. 5-24","note":""}],"SANY — Bảo dưỡng cấp 1.000h (hoặc 6 tháng)":[{"id":"BD-1000-01","item":"Dầu cầu chủ động","action":"Thay thế","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-02","item":"Dầu phanh","action":"Thay thế","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-03","item":"Lõi lọc hút dầu phanh","action":"Thay thế","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-04","item":"Lõi lọc cao áp dầu phanh","action":"Thay thế","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-05","item":"Lọc khí của thùng dầu phanh","action":"Thay thế","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-06","item":"Lọc khí của thùng dầu thủy lực","action":"Thay thế","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-07","item":"Đo áp suất hệ thống thủy lực","action":"Kiểm tra","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-08","item":"Làm nóng thùng dầu","action":"Kiểm tra, Làm sạch","source":"Bảng 5-17, tr. 5-25","note":"Sách có dấu * nhưng chú thích không nằm trong các trang đã gửi; nghĩa gốc chưa rõ"},{"id":"BD-1000-09","item":"Loại bỏ tạp chất trong thùng dầu thủy lực","action":"Làm sạch","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-10","item":"Áp suất nitơ bình tích áp phanh","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-11","item":"Áp suất nitơ bình tích áp pilot","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-12","item":"Hệ thống thủy lực: ống mềm và các mối nối","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-13","item":"Bạc chốt cầu sau","action":"Kiểm tra, Làm sạch, Bôi trơn","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-14","item":"Môi chất lạnh điều hòa (A/C)","action":"Kiểm tra","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-15","item":"Dầu máy nén điều hòa (A/C)","action":"Kiểm tra","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-16","item":"Ắc quy (mức dung dịch điện phân)","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-17, tr. 5-25","note":""},{"id":"BD-1000-17","item":"Vệ sinh toàn bộ máy kỹ lưỡng","action":"Làm sạch","source":"Bảng 5-17, tr. 5-25","note":""}],"SANY — Bảo dưỡng cơ khí, thủy lực cấp 2.000h":[{"id":"BD-2000-01","item":"Lõi lọc dầu hồi thủy lực","action":"Thay thế","source":"Bảng 5-18, tr. 5-26","note":""},{"id":"BD-2000-02","item":"Lõi lọc dầu pilot thủy lực","action":"Thay thế","source":"Bảng 5-18, tr. 5-26","note":""},{"id":"BD-2000-03","item":"Dầu thủy lực","action":"Thay thế","source":"Bảng 5-18, tr. 5-26","note":""},{"id":"BD-2000-04","item":"Đo áp suất hệ thống thủy lực","action":"Kiểm tra","source":"Bảng 5-18, tr. 5-26","note":""},{"id":"BD-2000-05","item":"Loại bỏ tạp chất trong thùng dầu thủy lực","action":"Làm sạch","source":"Bảng 5-18, tr. 5-26","note":""},{"id":"BD-2000-06","item":"Đĩa ma sát phanh đỗ","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-18, tr. 5-26","note":""},{"id":"BD-2000-07","item":"Đĩa ma sát phanh chính (phanh làm việc)","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-18, tr. 5-26","note":""},{"id":"BD-2000-08","item":"Trục chốt cột nâng","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-18, tr. 5-26","note":""},{"id":"BD-2000-09","item":"Van điện từ","action":"Kiểm tra","source":"Bảng 5-18, tr. 5-26","note":""},{"id":"BD-2000-10","item":"Ống mềm và đường ống (thủy lực, điều hòa)","action":"Kiểm tra","source":"Bảng 5-18, tr. 5-26","note":""}],"SANY — Bảo dưỡng pin, mô tơ và làm mát 2.000h (hoặc 12 tháng)":[{"id":"BD-2000-11","item":"Kiểm tra định kỳ hệ thống pin động lực","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-18, tr. 5-26","note":""},{"id":"BD-2000-12","item":"Kiểm tra định kỳ hệ thống mô tơ","action":"Kiểm tra, Điều chỉnh / siết chặt","source":"Bảng 5-18, tr. 5-26","note":""},{"id":"BD-2000-13","item":"Dung dịch làm mát hệ thống làm mát bằng nước","action":"Thay thế","source":"Bảng 5-18, tr. 5-26","note":""}],"SANY — Bảo dưỡng cấp 6.000h":[{"id":"BD-6000-01","item":"Bảo dưỡng xi lanh thủy lực","action":"Kiểm tra, Làm sạch","source":"Bảng 5-19, tr. 5-26","note":""},{"id":"BD-6000-02","item":"Gioăng phớt xi lanh thủy lực","action":"Thay thế","source":"Bảng 5-19, tr. 5-26","note":""},{"id":"BD-6000-03","item":"Van phanh","action":"Kiểm tra, Làm sạch","source":"Bảng 5-19, tr. 5-26","note":""},{"id":"BD-6000-04","item":"Thay khóa xoay (twistlock)","action":"Thay thế","source":"Bảng 5-19 (tiếp), tr. 5-27","note":""}]};
+const ELECTRIC_CHECKS_HF16 = [["binhChuaChay","Bình chữa cháy","Đạt","Không đạt"],["guChup","Hệ thống gù chụp","Đạt","Không đạt"],["nhotThuyLuc","Nhớt thủy lực","Đạt","Không đạt"],["nhotThang","Nhớt thắng","Đạt","Không đạt"],["pinCaoAp","Tình trạng hệ thống pin cao áp","Đạt","Không đạt"]];
+function electricReadyHF16_(){return state.data&&state.data.electricHotfix===ELECTRIC_HF16;}
+function electricHistoryTextHF16_(r){if(!r||!r.electricChecklist)return "";if(r.electricChecklist!=="RECORDED")return "Checklist xe điện: chưa có chi tiết hợp lệ";return ELECTRIC_CHECKS_HF16.map(a=>a[1]+": "+(checklistResultLabel((r.results||{})[a[0]])||"Chưa ghi nhận")).join(" · ");}
+function maintenanceCycleHF16_(h){return h.chuKy+" "+(h.loai==="GIO"?"giờ":(h.loai==="TUAN"?"tuần":"tháng"))+(h.calendarMonths?" hoặc "+h.calendarMonths+" tháng (mốc đến trước)":"");}
+function dualDueHTMLHF16_(h){return (h.nextGio==null?"Chưa có mốc giờ":"Mốc giờ tới: <b>"+Number(h.nextGio)+"h</b>")+" · "+(h.nextNgay?"Hạn lịch: <b>"+esc(h.nextNgay)+"</b>"+(h.overdue?" — quá "+Math.abs(Number(h.daysLeft))+" ngày":""):"Chưa có mốc ngày")+"<br><span class=\"hint\">Thực hiện theo mốc đến trước; giờ máy chỉ cập nhật khi ghi bảo dưỡng.</span>";}
+
 function renderChecklist(){
   const xe=state.data.xe.find(x=>x.ma===XE),group=checklistGroupForVehicle(xe),tractor=isTractorVehicle(xe);
   if(!group){$("main").innerHTML='<div class="empty-note">Phương tiện này không áp dụng checklist đầu ca.</div>';return;}
+  if(group==="ELECTRIC"&&!electricReadyHF16_()){$("main").innerHTML='<div class="warn-note">Backend chưa xác nhận HF16. Không được gửi checklist xe điện.</div>';$("bar").classList.remove("show");return;}
   // Frontend không cho ghi Mooc vào backend cũ vì backend đó sẽ bỏ qua field, gây thiếu audit.
   if(tractor && (!state.data||state.data.moocChecklistHotfix!==MOOC_CHECKLIST_HF15)){
     $("main").innerHTML='<div class="warn-note"><b>Chưa đồng bộ HF15.</b> Backend hiện tại chưa xác nhận hỗ trợ checklist Mooc. Không được ghi checklist xe đầu kéo đến khi backend và frontend cùng phiên bản HF15.</div>';
@@ -1981,7 +1999,7 @@ function renderChecklist(){
   const mobile=[['nuocMay','Nước máy','Đạt','Không đạt'],['nhotHopSo','Nhớt hộp số','Đạt','Không đạt'],['nhotThuyLuc','Nhớt thủy lực','Đạt','Không đạt'],['nhotMay','Nhớt máy','Đạt','Không đạt'],['boE','Bô e','Đã vệ sinh','Chưa vệ sinh'],['binhChuaChay','Bình chữa cháy','Đạt','Không đạt']];
   const gantry=[['nhaToi','Nhà tời','Đạt','Không đạt'],['heThongChanChay','Hệ thống chân chạy','Đạt','Không đạt'],['binhChuaChay','Bình chữa cháy','Đạt','Không đạt'],['heThongMang','Hệ thống máng','Đạt','Không đạt']];
   const liebheer=[['ngangChupCapTreo','Kiểm tra hệ thống ngáng chụp và cáp treo','Đạt','Không đạt'],['denNguon3Pha','Kiểm tra đèn báo nguồn 3 pha trong tủ điện chính','Đạt','Không đạt'],['binhCC','Kiểm tra bình CC','Đạt','Không đạt'],['levelNhotThuyLuc','Kiểm tra level nhớt thủy lực','Đạt','Không đạt'],['roRiThuyLuc','Kiểm tra rò rỉ hệ thống thủy lực','Đạt','Không đạt'],['ngoaiQuang','Kiểm tra tổng thể ngoại quang (tủ điện, các thiết bị trong cabin, gạt mưa, ...)','Đạt','Không đạt'],['vanHanhKhongTai','Vận hành thử các chức năng không tải (lên xuống cần, lên xuống cáp, quay máng qua lại)','Đạt','Không đạt']];
-  const fields=group==='GANTRY'?gantry:(group==='LIEBHEER'?liebheer:mobile),results={};
+  const fields=group==='ELECTRIC'?ELECTRIC_CHECKS_HF16:(group==='GANTRY'?gantry:(group==='LIEBHEER'?liebheer:mobile)),results={};
   const people=(state.data.taixe||[]).map(t=>'<option value="'+esc(t)+'">').join('');
   const moocHTML=tractor?'<div class="frow"><div class="mooc-box"><div class="mooc-head">Tình trạng Mooc *</div>'
       +'<div class="mooc-options" id="clMoocOptions" role="group" aria-label="Tình trạng Mooc">'
@@ -2047,15 +2065,17 @@ function renderVaVo(){
 
 /* ==================== BẢO DƯỠNG (PIN_BINH) ==================== */
 function renderBaoDuong(){
+  if(isElectricVehicleHF16({ma:XE})&&!electricReadyHF16_()){$("main").innerHTML='<div class="warn-note">Backend chưa xác nhận HF16. Không ghi bảo dưỡng xe điện.</div>';$("bar").classList.remove("show");return;}
   const hm = state.data.hangmuc.filter(h=>h.maXe===XE);
   let radios = hm.map((h,i)=>{
-    const cyc = h.chuKy + " " + (h.loai==="GIO"?"giờ":(h.loai==="TUAN"?"tuần":"tháng"));
+    const cyc = maintenanceCycleHF16_(h);
     return '<label id="hmL'+i+'"><input type="radio" name="hm" value="'+i+'"><span>'+esc(h.hangMuc)+'<div class="cyc">Chu kỳ '+cyc+'</div></span></label>';
   }).join("");
   if(!hm.length) radios = '<div class="empty-note">Xe này chưa khai báo hạng mục.</div>';
   $("main").innerHTML =
     '<div class="fbox"><div class="fbox-head"><span>GHI BẢO DƯỠNG — '+esc(XE)+'</span></div>'
    +'<div class="frow"><label>Hạng mục vừa làm</label><div class="radio-list" id="hmList">'+radios+'</div></div>'
+   +'<div class="frow" id="electricTasksHF16" style="display:none"></div>'
    +'<div class="frow" id="gioRow" style="display:none"><label>Số giờ trên đồng hồ máy lúc bảo dưỡng</label><input type="number" id="bdGio" inputmode="numeric" placeholder="Vd: 12340"></div>'
    +'<label class="frow adjust-row reset-toggle" id="resetGioRow" style="display:none" for="bdResetGio"><input type="checkbox" id="bdResetGio"><div><div class="lbl">Đồng hồ giờ vừa thay / quay lại từ đầu</div><div class="sub">Chạm lại vào dòng này để bỏ chọn. Chỉ tick khi đồng hồ thực sự được thay hoặc reset; bắt buộc ghi rõ lý do.</div></div></label>'
    +'<div class="frow"><label>Ngày</label><input type="date" id="bdNgay" required value="'+todayISO()+'"></div>'
@@ -2066,6 +2086,9 @@ function renderBaoDuong(){
   document.querySelectorAll('#hmList input[name=hm]').forEach(r=>{
     r.onchange = ()=>{
       sel = hm[+r.value];
+      const panel=$("electricTasksHF16"),tasks=isElectricVehicleHF16({ma:XE})?ELECTRIC_TASKS_HF16[sel.hangMuc]:null;
+      if(panel){panel.style.display=tasks?"block":"none";panel.innerHTML=tasks?'<details><summary style="font-weight:700">'+tasks.length+' công việc theo tài liệu SANY</summary><div class="warn-note">Chỉ nhân sự đủ năng lực thực hiện công việc cao áp; tra tài liệu gốc trước khi thao tác. Các gói độc lập, không tự hoàn tất cấp nhỏ.</div>'+tasks.map(t=>'<div class="hist-row"><b>'+esc(t.id)+' · '+esc(t.item)+'</b><div class="sub">'+esc(t.action)+' · '+esc(t.source)+(t.note?' · '+esc(t.note):'')+'</div></div>').join('')+'</details>':'';}
+
       document.querySelectorAll('#hmList label').forEach(l=>l.classList.remove("on"));
       r.closest("label").classList.add("on");
       const isGio = sel.loai==="GIO";
@@ -2101,7 +2124,7 @@ function renderBaoDuong(){
     const ngay = requireDateVN("bdNgay"); if(!ngay) return;
     openConfirm({
       title: "Xác nhận BẢO DƯỠNG — "+XE,
-      summary: "• Hạng mục: <b>"+esc(sel.hangMuc)+"</b>"+(sel.loai==="GIO"?"<br>• Đồng hồ: <b>"+esc(gio)+"h</b> → kỳ tới lúc <b>"+(Number(gio)+sel.chuKy)+"h</b>"+(resetGio?"<br><b>⚠ RESET ĐỒNG HỒ GIỜ</b>":""):"")+"<br>• Ngày: "+ngay,
+      summary: "• Hạng mục: <b>"+esc(sel.hangMuc)+"</b>"+(sel.loai==="GIO"?"<br>• Đồng hồ: <b>"+esc(gio)+"h</b> → kỳ tới lúc <b>"+(Number(gio)+sel.chuKy)+"h</b>"+(resetGio?"<br><b>⚠ RESET ĐỒNG HỒ GIỜ</b>":""):"")+(sel.calendarMonths?"<br>• Chu kỳ kép: mốc "+sel.calendarMonths+" tháng hoặc số giờ đến trước":"")+"<br>• Ngày: "+ngay,
       needPin: "BINH",
       payload: { type:"BAO_DUONG", maXe:XE, hangMuc:sel.hangMuc, soGio:(sel.loai==="GIO"?Number(gio):""), resetGio:resetGio,
                  nguoi:$("bdNguoi").value.trim(), note:bdNote, date:ngay },
@@ -2359,7 +2382,7 @@ function renderDash(){
   const open=d.openBH.map(o=>({...o,age:ageDays(o.ngay),dead:/chết/i.test(o.tinhTrang||"")})).sort((a,b)=>b.age-a.age);
   const pendingQC=(d.pendingQC||[]).slice().sort((a,b)=>sortKey(b)>sortKey(a)?1:-1);
   const deadXe={},warnXe={},oldestXe={};open.forEach(o=>{if(o.dead)deadXe[o.maXe]=true;else warnXe[o.maXe]=true;if(oldestXe[o.maXe]==null||o.age>oldestXe[o.maXe])oldestXe[o.maXe]=o.age;});
-  const lich=d.hangmuc.filter(h=>h.loai!=="GIO"&&!h.noBase),over=lich.filter(h=>h.overdue).sort((a,b)=>a.daysLeft-b.daysLeft),soon=lich.filter(h=>!h.overdue&&h.daysLeft<=7).sort((a,b)=>a.daysLeft-b.daysLeft),gio=d.hangmuc.filter(h=>h.loai==="GIO");
+  const lich=d.hangmuc.filter(h=>(h.loai!=="GIO"||h.calendarMonths)&&h.nextNgay!=null),over=lich.filter(h=>h.overdue).sort((a,b)=>a.daysLeft-b.daysLeft),soon=lich.filter(h=>!h.overdue&&h.daysLeft<=7).sort((a,b)=>a.daysLeft-b.daysLeft),gio=d.hangmuc.filter(h=>h.loai==="GIO");
   const kdAll=(d.inspection||[]),kdOver=kdAll.filter(r=>r.status==="OVERDUE").sort((a,b)=>a.daysLeft-b.daysLeft),kdSoon=kdAll.filter(r=>r.status==="SOON").sort((a,b)=>a.daysLeft-b.daysLeft),kdMissing=kdAll.filter(r=>r.status==="NO_DATA"),kdValid=kdAll.filter(r=>r.status==="VALID");
   const checklistVehicles=d.xe.filter(x=>!!checklistGroupForVehicle(x));
   const checklistRows=(d.checklistToday||[]);
@@ -2374,7 +2397,7 @@ function renderDash(){
   (hist.QC||[]).forEach(r=>acts.push({t:"qc",ts:r.ts,ngay:r.ngay,tag:'<span class="hist-tag sc">QC</span>',top:esc(r.maXe)+" · "+(r.ketQua==="APPROVE"?"ĐẠT":"KHÔNG ĐẠT"),sub:esc(r.nguoiQC)+" · "+esc(r.ghiChu)+" · "+esc(r.qcId||""),neg:r.ketQua!=="APPROVE"}));
   (hist.BAO_DUONG||[]).forEach(r=>acts.push({t:"bd",ts:r.ts,ngay:r.ngay,tag:'<span class="hist-tag bd">BẢO DƯỠNG</span>',top:esc(r.maXe)+" · "+esc(r.hangMuc),sub:(r.soGio!=null?r.soGio+"h · ":"")+esc(r.nguoi)+" · "+esc(r.txnId||"")}));
   (hist.KIEM_DINH||[]).forEach(r=>acts.push({t:"kd",ts:r.ts,ngay:r.inspectionDate,tag:'<span class="hist-tag d">KIỂM ĐỊNH</span>',top:esc(r.maXe)+" · hạn "+esc(r.nextInspectionDate||""),sub:esc(r.updatedBy||"")+" · "+esc(r.inspectionOrg||"")+" · "+esc(r.txnId||"")}));
-  (hist.CHECKLIST||[]).forEach(r=>acts.push({t:"cl",ts:r.ts,ngay:r.ngay,tag:'<span class="hist-tag '+(r.result==="KHONG_DAT"?'bh':'sc')+'">CHECKLIST</span>',top:esc(r.maXe)+" · "+esc(shiftLabel(r.shift))+" · "+(r.result==="KHONG_DAT"?"KHÔNG ĐẠT":"ĐẠT"),sub:esc(r.nguoi)+(r.failedLabels&&r.failedLabels.length?' · '+esc(r.failedLabels.join(', ')):'')+(r.moocStatus?' · '+esc(moocHistoryTextHF15_(r)):'')+' · '+esc(r.txnId||''),neg:r.result==="KHONG_DAT"}));
+  (hist.CHECKLIST||[]).forEach(r=>acts.push({t:"cl",ts:r.ts,ngay:r.ngay,tag:'<span class="hist-tag '+(r.result==="KHONG_DAT"?'bh':'sc')+'">CHECKLIST</span>',top:esc(r.maXe)+" · "+esc(shiftLabel(r.shift))+" · "+(r.result==="KHONG_DAT"?"KHÔNG ĐẠT":"ĐẠT"),sub:esc(r.nguoi)+(r.failedLabels&&r.failedLabels.length?' · '+esc(r.failedLabels.join(', ')):'')+(r.moocStatus?' · '+esc(moocHistoryTextHF15_(r)):'')+(r.electricChecklist?' · '+esc(electricHistoryTextHF16_(r)):'')+' · '+esc(r.txnId||''),neg:r.result==="KHONG_DAT"}));
   (hist.VA_VO||[]).forEach(r=>acts.push({t:"vv",ts:r.ts,ngay:r.ngay,tag:'<span class="hist-tag d">VÁ VỎ</span>',top:esc(r.maXe)+" · "+esc(r.noiDung),sub:esc(r.taiXe)+(r.ghiChu?' · '+esc(r.ghiChu):'')+' · '+esc(r.txnId||'')}));
   acts.sort((a,b)=>sortKey(b)>sortKey(a)?1:-1);state.dashActs=acts;const todayCount=acts.filter(a=>a.ngay===todayVN).length;
 
@@ -2422,7 +2445,7 @@ function renderDash(){
     +'<div class="checklist-summary"><div class="checklist-mini"><b>'+clShiftRows.length+'/'+checklistVehicles.length+'</b><span>ĐÃ KIỂM</span></div><div class="checklist-mini warn"><b>'+clMissing.length+'</b><span>CHƯA KIỂM</span></div><div class="checklist-mini bad"><b>'+clBad.length+'</b><span>KHÔNG ĐẠT</span></div></div>';
   const moocRecorded=clShiftRows.filter(r=>r.moocStatus&&r.moocStatus!=="NOT_RECORDED");
   if(moocRecorded.length)html+='<div class="mooc-audit"><b>MOOC ĐẦU KÉO:</b> '+moocRecorded.map(r=>esc(r.maXe)+' — '+esc(moocStatusLabelHF15_(r.moocStatus))+(r.moocNote?' ('+esc(r.moocNote)+')':'')).join(' · ')+'</div>';
-  clBad.forEach(r=>{html+='<div class="hist-row neg"><div class="top"><span><span class="hist-tag bh">KHÔNG ĐẠT</span><b>'+esc(r.maXe)+'</b> — '+esc(shiftLabel(r.shift))+'</span><b>'+esc(r.ngay)+'</b></div><div class="sub">'+esc((r.failedLabels||[]).join(', '))+(r.note?' · '+esc(r.note):'')+(r.moocStatus?' · '+esc(moocHistoryTextHF15_(r)):'')+' · '+esc(r.nguoi)+'</div><div class="notif-actions"><a href="'+base+'?xe='+encodeURIComponent(r.maXe)+'&tab=baohong">Tạo báo hỏng</a></div></div>';});
+  clBad.forEach(r=>{html+='<div class="hist-row neg"><div class="top"><span><span class="hist-tag bh">KHÔNG ĐẠT</span><b>'+esc(r.maXe)+'</b> — '+esc(shiftLabel(r.shift))+'</span><b>'+esc(r.ngay)+'</b></div><div class="sub">'+esc((r.failedLabels||[]).join(', '))+(r.note?' · '+esc(r.note):'')+(r.moocStatus?' · '+esc(moocHistoryTextHF15_(r)):'')+(r.electricChecklist?' · '+esc(electricHistoryTextHF16_(r)):'')+' · '+esc(r.nguoi)+'</div><div class="notif-actions"><a href="'+base+'?xe='+encodeURIComponent(r.maXe)+'&tab=baohong">Tạo báo hỏng</a></div></div>';});
   if(clMissing.length)html+='<div class="hist-row"><div class="top"><span><span class="hist-tag d">CHƯA KIỂM</span>'+clMissing.map(x=>'<a href="'+base+'?xe='+encodeURIComponent(x.ma)+'" style="color:var(--deep-2);margin-right:8px">'+esc(x.ma)+'</a>').join('')+'</span></div><div class="sub">Chưa có checklist '+esc(shiftLabel(dashShift))+' hôm nay.</div></div>';
 
 
@@ -2451,7 +2474,7 @@ function renderDash(){
 
 
   html+='<div class="sec-t">MỐC GIỜ MÁY</div><table class="gio-table"><tr><th>Xe</th><th>Hạng mục</th><th>Mốc gần nhất</th><th>Kỳ tới</th></tr>';
-  gio.forEach(h=>{html+='<tr><td><b>'+esc(h.maXe)+'</b></td><td>'+esc(h.hangMuc)+'</td>'+(h.noBase?'<td colspan="2"><span class="tag nobase">CHƯA CÓ MỐC</span></td>':'<td>'+h.lastGio+'h'+(h.lastNgay?' ('+esc(h.lastNgay)+')':'')+'</td><td><b>'+h.nextGio+'h</b></td>')+'</tr>';});html+='</table>';
+  gio.forEach(h=>{html+='<tr><td><b>'+esc(h.maXe)+'</b></td><td>'+esc(h.hangMuc)+'</td>'+(h.calendarMonths?'<td>'+(h.lastGio==null?'—':h.lastGio+'h')+(h.lastNgay?' ('+esc(h.lastNgay)+')':'')+'</td><td>'+dualDueHTMLHF16_(h)+'</td>':(h.noBase?'<td colspan="2"><span class="tag nobase">CHƯA CÓ MỐC</span></td>':'<td>'+h.lastGio+'h'+(h.lastNgay?' ('+esc(h.lastNgay)+')':'')+'</td><td><b>'+h.nextGio+'h</b></td>'))+'</tr>';});html+='</table>';
   if(historyLoaded){
   html+='<div class="sec-t">NHẬT KÝ PHƯƠNG TIỆN — hôm nay '+todayCount+' hoạt động</div><div class="chips" id="daChips"><button data-t="all">Tất cả</button><button data-t="bh">Báo hỏng</button><button data-t="sc">Sửa chữa</button><button data-t="qc">QC</button><button data-t="bd">Bảo dưỡng</button><button data-t="cl">Checklist</button><button data-t="vv">Vá vỏ</button><button data-t="kd">Kiểm định</button></div>'
       +'<div class="search-box" style="display:flex;gap:8px;padding-top:0"><input type="date" id="daDate" style="flex:1;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:15px;background:var(--white)"><button id="daDateAll" class="seen-btn">Mọi ngày</button></div><div class="hint">Không lọc ngày: 50 dòng gần nhất.</div><div id="daList"></div>';
