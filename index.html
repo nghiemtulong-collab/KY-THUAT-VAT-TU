@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kỹ thuật vật tư — ICD Phúc Long — SANY ELECTRIC HF16</title>
+<title>Kỹ thuật vật tư — ICD Phúc Long — SANY ELECTRIC HF16A</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -418,7 +418,7 @@ body.dash header .hd-inner{max-width:760px}
 .dash-live-alert .meta{font-size:11px;color:var(--muted);margin-top:3px}
 
 
-/* HF16 long model / serial info */
+/* HF16A vehicle title and wrapping */
 .xe-hero{flex-wrap:wrap}.xe-hero .loai{min-width:0;overflow-wrap:anywhere}.hist-row .top span{min-width:0;overflow-wrap:anywhere}.gio-table td{overflow-wrap:anywhere}
 </style>
 </head>
@@ -1484,7 +1484,9 @@ function renderHoSo(){
     +(kd.inspectionDate?'<div class="inspection-meta">Ngày kiểm định: <b>'+esc(kd.inspectionDate)+'</b></div>':'')
     +(kd.certificateNo?'<div class="inspection-meta">Số kiểm định: '+esc(kd.certificateNo)+'</div>':'')
     +(kd.inspectionOrg?'<div class="inspection-meta">Đơn vị: '+esc(kd.inspectionOrg)+'</div>':'')
-    +(kd.soCheTao?'<div class="inspection-meta">Số chế tạo: '+esc(kd.soCheTao)+'</div>':'')
+    +(kd.soCheTao&&!isElectricVehicleHF16({ma:XE})?'<div class="inspection-meta">Số chế tạo: '+esc(kd.soCheTao)+'</div>':'')
+    +(state.accessScope==="DASHBOARD"&&isElectricVehicleHF16({ma:XE})&&d.inspectionIdentity&&d.inspectionIdentity.maXe===XE
+      ?'<details class="obs-details" id="electricIdentityHF16A"><summary>Thông tin định danh phương tiện (quản lý)</summary><div class="inspection-meta">Model: <b>'+esc(d.inspectionIdentity.model)+'</b></div><div class="inspection-meta">Số khung: <b>'+esc(d.inspectionIdentity.chassis)+'</b></div><div class="inspection-meta">Số động cơ: <b>'+esc(d.inspectionIdentity.motor)+'</b></div><div class="inspection-meta">Thông tin định danh, không phải kết quả kiểm định.</div></details>':'')
     +(kd.sourceFile?'<div class="inspection-meta">Hồ sơ nguồn: '+esc(kd.sourceFile)+'</div>':'')
     +(kd.updatedBy?'<div class="inspection-meta">Cập nhật bởi '+esc(kd.updatedBy)+(kd.ts?' · '+esc(kd.ts):'')+'</div>':'')
     +'<div class="inspection-actions">'
